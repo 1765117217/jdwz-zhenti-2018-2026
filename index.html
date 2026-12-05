@@ -238,7 +238,7 @@
               </div>
 
               <!-- 原卷题目 -->
-              <section id="builtInReader" class="hidden" aria-label="原卷题目"></section>
+              <details id="questionMaterial" class="exam-material hidden"><summary>本题材料</summary><div id="materialText"></div></details>
               <!-- 题干 -->
               <div id="qStem" class="mt-5 text-base sm:text-lg text-slate-800 leading-relaxed font-medium whitespace-pre-line">
                 加载中...
@@ -455,57 +455,7 @@
     const pagePath = (paper, num) => `papers/${paper.id}/${num}.webp`;
     const pdfPath = (paper, file) => `papers/${paper.id}/${file}.pdf`;
     const formatAnswer = value => [...(value || '')].map(letter => verdictLabels[letter] || letter).join('、');
-    let readerQuestion;
-    let readerPage;
-    let readerZoom = false;
-
-    function openQuestionReader(q, locate = true) {
-      const reader = document.getElementById('builtInReader');
-      reader.classList.toggle('hidden', !q.page);
-      if (!q.page) {
-        readerQuestion = null;
-        reader.replaceChildren();
-        return;
-      }
-      const paper = getBuiltIn();
-      if (readerQuestion !== q) {
-        readerQuestion = q;
-        readerPage = q.page;
-        readerZoom = false;
-      }
-      const last = locate ? q.endPage : readerPage;
-      reader.innerHTML = `
-        <div class="paper-tools">
-          <span>原卷第 ${readerPage}${last > readerPage ? '–' + last : ''} / ${paper.pages} 页</span>
-          <div><button type="button" data-step="-1" ${readerPage === 1 ? 'disabled' : ''}>前一页</button>
-          <button type="button" data-step="1" ${readerPage === paper.pages ? 'disabled' : ''}>后一页</button>
-          <button type="button" data-zoom aria-pressed="${readerZoom}">${readerZoom ? '适应宽度' : '放大'}</button></div>
-        </div>
-        <div class="paper-scroll" tabindex="0" aria-label="可滚动的原卷">
-          ${Array.from({length:last-readerPage+1}, (_, i) => {
-            const page = readerPage + i;
-            return `<div class="sheet-image${readerZoom ? ' zoomed' : ''}"><img src="${pagePath(paper, page)}" alt="原卷第 ${page} 页">
-              ${page === q.page ? `<i style="top:${q.offset * 100}%" aria-hidden="true"></i>` : ''}</div>`;
-          }).join('')}
-        </div>`;
-      reader.querySelectorAll('[data-step]').forEach(button => {
-        button.onclick = () => {
-          readerPage += Number(button.dataset.step);
-          openQuestionReader(q, readerPage === q.page);
-        };
-      });
-      reader.querySelector('[data-zoom]').onclick = () => {
-        readerZoom = !readerZoom;
-        openQuestionReader(q, readerPage === q.page);
-      };
-      const viewport = reader.querySelector('.paper-scroll');
-      const img = viewport.querySelector('img');
-      const scroll = () => {
-        if (locate && img.isConnected) viewport.scrollTop = Math.max(0, img.clientHeight * q.offset - 28);
-      };
-      if (img.complete) requestAnimationFrame(scroll);
-      else img.addEventListener('load', scroll, {once:true});
-    }
+    let displayedQuestion;
 
     function escapeText(text) {
       const node = document.createElement('span');
@@ -1010,12 +960,11 @@
       const builtIn = getBuiltIn();
       state.quiz.source = hasCustom ? 'custom' : builtIn ? 'built-in' : 'demo';
       state.quiz.questions = hasCustom ? custom : builtIn ? builtIn.questions.map(q => ({
-        number:q.n, type:q.type, stem:q.note || '',
-        page:q.p, endPage:q.end, offset:q.y, answer:q.a,
-        options:Object.fromEntries([...q.options].map(letter => [letter, '']))
+        number:q.n, type:q.type, stem:q.stemHtml, material:q.material, note:q.note,
+        answer:q.a, options:q.choiceHtml
       })) : SAMPLE_QUESTIONS[state.subject];
       state.quiz.isSample = !hasCustom && !builtIn;
-      readerQuestion = null;
+      displayedQuestion = null;
       state.quiz.currentIndex = 0;
       state.quiz.wrongOnly = false;
 
@@ -1068,9 +1017,24 @@
         ? 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-700'
         : 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700';
 
-      document.getElementById('qStem').textContent = q.stem;
-      document.getElementById('qStem').classList.toggle('hidden', !q.stem);
-      if (readerQuestion !== q) openQuestionReader(q);
+      const structured = state.quiz.source === 'built-in';
+      if (displayedQuestion !== q) {
+        const stem = document.getElementById('qStem');
+        if (structured) {
+          stem.innerHTML = q.stem + (q.note ? `<p class="exam-source-note">${escapeText(q.note)}</p>` : '');
+        } else {
+          stem.textContent = q.stem;
+        }
+        stem.classList.toggle('hidden', !q.stem);
+        const material = document.getElementById('questionMaterial');
+        material.classList.toggle('hidden', !(structured && q.material));
+        material.open = !!(structured && q.material);
+        document.getElementById('materialText').innerHTML = structured ? q.material || '' : '';
+        if (displayedQuestion && !state.quiz.submitted) {
+          document.querySelector('.quiz-main').scrollTop = 0;
+        }
+        displayedQuestion = q;
+      }
       document.getElementById('qProgressText').textContent = `${idx + 1} / ${list.length}`;
 
       // 标记按钮状态
@@ -1082,9 +1046,10 @@
 
       // 渲染 A/B/C/D 选项
       const optsEl = document.getElementById('qOptions');
-      optsEl.classList.toggle('built-in-options', !!q.page);
+      optsEl.classList.toggle('structured-options', structured);
       optsEl.innerHTML = Object.keys(q.options || {}).filter(letter => /^[A-EFT]$/.test(letter)).map(letter => {
         const text = q.options[letter] || '';
+        const optionContent = structured ? text : escapeText(text);
         const selected = userAns.includes(letter);
         const correct = (q.answer || '').includes(letter);
 
@@ -1107,11 +1072,11 @@
 
         return `
           <button onclick="selectQuizOption('${letter}')" aria-pressed="${selected}" ${state.quiz.submitted ? 'disabled' : ''}
-            class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${cardCls}">
+            class="question-choice w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${cardCls}">
             <span class="w-8 h-8 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 transition ${badgeCls}">
               ${verdictLabels[letter] || letter}
             </span>
-            ${text ? `<span class="text-sm sm:text-base leading-snug">${escapeText(text)}</span>` : ''}
+            ${text ? `<span class="choice-content text-sm sm:text-base leading-snug">${optionContent}</span>` : ''}
           </button>
         `;
       }).join('');

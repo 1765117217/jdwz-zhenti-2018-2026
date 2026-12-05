@@ -1,16 +1,3 @@
-#builtInReader{margin-top:1rem;min-width:0}
-.paper-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;font-size:.82rem;color:#475569}
-.paper-tools div{display:flex;gap:.28rem;flex-wrap:wrap}
-.paper-tools button{min-height:34px;padding:0 .52rem;border:1px solid #cbd5e1;border-radius:.4rem;background:white;color:#1e293b}
-.paper-tools button:disabled{opacity:.4}
-.paper-scroll{height:clamp(240px,42vh,590px);overflow:auto;overscroll-behavior:contain;background:#e2e8f0;border:1px solid #cbd5e1;border-radius:.65rem}
-.sheet-image{position:relative;margin:.3rem auto;max-width:800px;background:#fff}
-.sheet-image.zoomed{width:900px;max-width:none}
-.sheet-image img{display:block;width:100%;height:auto}
-.sheet-image i{position:absolute;left:1%;width:4px;height:1.25rem;border-radius:3px;background:#15803d;pointer-events:none}
-#qOptions.built-in-options{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1rem}
-#qOptions.built-in-options button{width:auto;min-width:42px;min-height:42px;flex:1;justify-content:center;margin:0;padding:.3rem}
-#qOptions.built-in-options button span{min-width:2rem;width:auto;padding:0 .2rem}
 #builtInFullPaper{align-self:stretch;overflow:auto;width:100%;overscroll-behavior:contain;text-align:center;background:#e2e8f0;padding:.5rem}
 #builtInFullPaper img{display:block;width:100%;max-width:880px;margin:0 auto .6rem;height:auto}
 #builtInFullPaper a{display:inline-block;margin:.2rem .2rem .6rem;color:#166534;text-decoration:underline}
@@ -18,9 +5,30 @@
 #btnWrongOnly:disabled{opacity:.45;cursor:default}
 .sheet-option{min-width:2rem}
 @media(max-width:650px){
-  .paper-scroll{height:clamp(205px,36vh,400px)}
   #mode-quiz aside{max-height:23vh}
   #mode-quiz aside > div{padding:.45rem .75rem}
   #mode-quiz .quiz-main{min-height:0}
   .sheet-option{min-width:1.7rem;width:auto;padding:0 .12rem}
 }
+
+/* Structured questions keep all choices in one accessible button each. */
+.exam-material{margin-top:1rem;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;overflow:hidden}
+.exam-material summary{cursor:pointer;padding:.7rem 1rem;font-weight:700;color:#243e55}
+#materialText{max-height:min(48vh,380px);overflow:auto;overscroll-behavior:contain;padding:0 1rem 1rem;line-height:1.7}
+.exam-figure{display:block;max-width:100%;height:auto;object-fit:contain;margin:.45rem 0}
+.exam-formula{display:inline-block;max-width:100%;vertical-align:middle;width:auto;object-fit:contain;margin:0 .11em}
+.exam-scan-fragment{display:inline-block;max-width:100%;height:auto;vertical-align:middle}
+.exam-option-figure{max-height:180px;width:auto;margin:0}
+.exam-source-note{padding:.65rem .9rem;margin-top:.6rem;background:#fff7ed;color:#9a3412;border-radius:8px;font-size:.88rem}
+.exam-table{max-width:100%;overflow:auto;margin:.7rem 0}
+.exam-table table{font-size:.9rem;border-collapse:collapse;width:max-content;min-width:95%}
+.exam-table td,.exam-table th{border:1px solid #cbd5e1;padding:.3rem .5rem;text-align:left}
+.exam-table th{background:#e9eff5}
+#qOptions.structured-options{display:grid;gap:.72rem}
+#qOptions.structured-options .question-choice{margin:0;min-height:62px;color:#142a40;border-color:#d5e1eb;background:white}
+#qOptions.structured-options .question-choice:hover:not(:disabled){border-color:#446582;background:#f6f9fb}
+#qOptions.structured-options .question-choice[aria-pressed=true]:not(:disabled){background:#ebf1f7;border-color:#153450}
+#qOptions.structured-options .question-choice[aria-pressed=true]:not(:disabled)>span:first-child{background:#153450;color:white;border-color:#153450}
+#qOptions.structured-options .question-choice:disabled.bg-emerald-50\/70{background:#ecfdf5;border-color:#059669}
+#qOptions.structured-options .question-choice:disabled.bg-rose-50\/70{background:#fff1f2;border-color:#f43f5e}
+.choice-content{min-width:0;overflow-wrap:anywhere}
