@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>军队文职 2018-2026 真题在线刷题系统</title>
+  <!-- 引入 Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+          },
+          colors: {
+            mil: {
+              900: '#0b192c',
+              800: '#12263f',
+              700: '#1c3b57',
+              accent: '#15803d', // 军绿点缀
+              accentLight: '#22c55e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 自定义滚动条，提升桌面端长列表与答题卡体验 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  <script src="catalog.js"></script>
+  <link rel="stylesheet" href="built-in-papers.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- 隐藏的文件选择器：本地文件夹导入 & JSON题库导入 -->
+  <input type="file" id="folderInput" webkitdirectory multiple class="hidden" />
+  <input type="file" id="jsonInput" accept=".json" multiple class="hidden" />
+
+  <!-- 全局顶部导航栏（首页与科目页显示） -->
+  <header id="mainHeader" class="bg-mil-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 品牌标识 -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-inner font-bold text-lg tracking-wider">
+          文
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">军队文职真题刷题系统</h1>
+          <p class="text-[11px] text-slate-300 hidden sm:block">2018 - 2026 历年真题 · 本地离线可用</p>
+        </div>
+      </div>
+
+      <!-- 顶部实用导入工具栏 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="localPdfBadge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-mil-800 border border-slate-700 text-xs text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-slate-500" id="localPdfDot"></span>
+          <span id="localPdfText">未导入本地PDF</span>
+        </div>
+
+        <button onclick="triggerFolderImport()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+          <span>导入本地真题文件夹</span>
+        </button>
+
+        <button onclick="triggerJsonImport()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-mil-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-medium transition border border-slate-600">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden sm:inline">导入JSON题库</span>
+          <span class="sm:hidden">JSON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ==================== 视图 1：选择年份 (2018-2026) ==================== -->
+    <section id="view-years" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+      <!-- 顶部引导横幅 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mb-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-semibold mb-2">
+            第一步：选择考试年份
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">军队文职 2018 - 2026 历年真题库</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            解压 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700 font-mono text-xs">军队文职2018-2026真题.zip</code> 后，点击右上角「导入本地真题文件夹」即可直接在线浏览原卷 PDF 并配合电子答题卡刷题。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openJsonHelpModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition">
+            查看 JSON 题库格式说明
+          </button>
+        </div>
+      </div>
+
+      <!-- 年份卡片网格 -->
+      <div id="yearGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- 由 JS 动态渲染 2018-2026 -->
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：选择科目 (公共科目 / 数学一) ==================== -->
+    <section id="view-subjects" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+      <div class="mb-6 flex items-center justify-between">
+        <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-mil-900 transition px-3 py-1.5 rounded-lg hover:bg-slate-200/60">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          返回年份列表
+        </button>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-mil-900 text-white" id="subjectStepBadge">第二步：选择考试科目</span>
+      </div>
+
+      <div class="mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900" id="selectedYearTitle">2025年 军队文职真题</h2>
+        <p class="text-sm text-slate-500 mt-1">请选择科目与做题模式，系统会自动保存你的本地作答进度。</p>
+      </div>
+
+      <!-- 两张科目大卡片 -->
+      <div id="subjectGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 由 JS 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：在线考场做题界面 ==================== -->
+    <section id="view-exam" class="hidden flex-1 flex flex-col h-[calc(100vh)] overflow-hidden bg-slate-100">
+      <!-- 顶部考场状态栏 -->
+      <div class="bg-mil-900 text-white px-3 sm:px-5 h-14 flex items-center justify-between gap-2 shrink-0 shadow-md z-20">
+        <!-- 左侧：返回与试卷标题 -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button onclick="exitExam()" class="p-2 rounded-lg hover:bg-mil-800 text-slate-300 hover:text-white transition shrink-0" title="返回科目选择">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <div class="truncate">
+            <div class="font-bold text-sm sm:text-base truncate" id="examTitle">2025年 公共科目</div>
+          </div>
+        </div>
+
+        <!-- 中间：模式切换 -->
+        <div class="hidden md:flex items-center bg-mil-800 p-1 rounded-xl border border-slate-700">
+          <button id="tabModeQuiz" onclick="switchExamMode('quiz')" class="px-3 py-1 rounded-lg text-xs font-medium transition">
+            逐题刷题模式
+          </button>
+          <button id="tabModePdf" onclick="switchExamMode('pdf')" class="px-3 py-1 rounded-lg text-xs font-medium transition">
+            PDF原卷 + 电子答题卡
+          </button>
+        </div>
+
+        <!-- 右侧：计时器 & 交卷/操作 -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 倒计时器 -->
+          <div class="flex items-center gap-1.5 bg-mil-800 px-2.5 py-1.5 rounded-lg border border-slate-700 font-mono text-xs sm:text-sm">
+            <svg class="w-4 h-4 text-emerald-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="timerDisplay">120:00</span>
+            <button onclick="toggleTimer()" id="timerToggleBtn" class="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200" title="暂停/继续">暂停</button>
+            <button onclick="resetTimer()" class="text-[11px] px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 hidden sm:inline" title="重置计时器">重置</button>
+          </div>
+
+          <!-- 移动端模式切换按钮 -->
+          <button onclick="toggleExamModeMobile()" class="md:hidden px-2.5 py-1.5 rounded-lg bg-mil-700 text-xs font-medium">
+            切模式
+          </button>
+
+          <!-- 交卷评分按钮（逐题模式显示） -->
+          <button id="submitQuizBtn" onclick="submitQuiz()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow transition">
+            交卷评分
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 模式一：在线逐题刷题 ==================== -->
+      <div id="mode-quiz" class="hidden flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <!-- 主做题区 -->
+        <div class="quiz-main flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          <div class="max-w-3xl mx-auto">
+            <!-- 示例提示条 -->
+            <div id="sampleNoticeBanner" class="mb-5 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>当前未加载对应真题，显示为示例样题。</span>
+              </div>
+              <button onclick="switchExamMode('pdf')" class="shrink-0 font-semibold underline hover:text-amber-950 text-left sm:text-right">
+                切换 PDF 模式 →
+              </button>
+            </div>
+
+            <!-- 交卷成绩总览卡片（交卷后显示） -->
+            <div id="quizResultBanner" class="hidden mb-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-5">
+                  <div class="text-center">
+                    <div class="text-xs text-slate-500">本次得分</div>
+                    <div class="text-3xl font-bold text-emerald-600" id="resScore">0</div>
+                  </div>
+                  <div class="h-10 w-px bg-slate-200"></div>
+                  <div class="text-center">
+                    <div class="text-xs text-slate-500">正确率</div>
+                    <div class="text-xl font-bold text-slate-800" id="resAccuracy">0%</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-xs text-slate-500">答对 / 可核对题数</div>
+                    <div class="text-xl font-bold text-slate-800" id="resCount">0 / 0</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a id="builtInReview" class="hidden text-sm underline text-emerald-700" target="_blank" rel="noopener">原版解析 PDF</a>
+                  <button id="btnWrongOnly" onclick="toggleWrongOnly()" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                    只看错题
+                  </button>
+                  <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+                    重新做题
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 题目卡片 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+              <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-lg font-bold text-mil-900" id="qNumber">第 1 题</span>
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700" id="qTypeBadge">单选题</span>
+                  <span class="text-xs text-slate-400 hidden sm:inline">快捷键: A/B/C/D 选答案 · ←/→ 切题</span>
+                </div>
+                <button id="qFlagBtn" onclick="toggleCurrentFlag()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-500 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-200 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                  <span id="qFlagText">标记本题</span>
+                </button>
+              </div>
+
+              <!-- 原卷题目 -->
+              <section id="builtInReader" class="hidden" aria-label="原卷题目"></section>
+              <!-- 题干 -->
+              <div id="qStem" class="mt-5 text-base sm:text-lg text-slate-800 leading-relaxed font-medium whitespace-pre-line">
+                加载中...
+              </div>
+
+              <!-- A/B/C/D 选项列表 -->
+              <div id="qOptions" class="mt-6 space-y-3">
+                <!-- 由 JS 渲染 -->
+              </div>
+
+              <!-- 答案与解析区（交卷后显示） -->
+              <div id="qAnalysisBox" class="hidden mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="text-sm font-bold text-emerald-700">正确答案：<span id="qCorrectAns">A</span></span>
+                  <span class="text-sm font-medium text-slate-600">你的答案：<span id="qUserAns">未作答</span></span>
+                </div>
+                <div class="text-sm text-slate-600 leading-relaxed">
+                  <span class="font-semibold text-slate-800">【答案解析】</span>
+                  <span id="qAnalysisText"></span>
+                </div>
+              </div>
+
+              <!-- 底部切题按钮 -->
+              <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between">
+                <button id="btnPrevQ" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition disabled:opacity-40">
+                  ← 上一题
+                </button>
+                <span class="text-xs text-slate-400 font-mono" id="qProgressText">1 / 10</span>
+                <button id="btnNextQ" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-mil-900 hover:bg-mil-800 text-white text-sm font-medium transition disabled:opacity-40">
+                  下一题 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧答题卡总览 -->
+        <aside class="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col shrink-0 max-h-60 lg:max-h-none">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">答题卡总览</h3>
+            <span class="text-xs text-slate-500" id="quizCardStats">已答 0/0</span>
+          </div>
+          <div class="p-4 overflow-y-auto flex-1">
+            <div id="quizCardGrid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2">
+              <!-- 由 JS 动态渲染 -->
+            </div>
+          </div>
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></i>已答/正确</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i>错误</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></i>已标记</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm border border-slate-300 bg-white inline-block"></i>未答</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ==================== 模式二：原卷 PDF + 电子答题卡 ==================== -->
+      <div id="mode-pdf" class="hidden flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <!-- 左侧（约65%）：PDF 原卷预览区 -->
+        <div class="flex-1 lg:w-[65%] flex flex-col bg-slate-800 overflow-hidden min-h-[45vh] lg:min-h-0">
+          <!-- PDF 顶部切换标签 -->
+          <div class="bg-slate-900 px-4 py-2 flex items-center justify-between gap-2 border-b border-slate-700 shrink-0">
+            <div class="flex items-center gap-2">
+              <button id="pdfTabQuestion" onclick="switchPdfTab('question')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                📄 查看试题原卷
+              </button>
+              <button id="pdfTabAnswer" onclick="switchPdfTab('answer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                ✅ 查看答案解析 PDF
+              </button>
+            </div>
+            <button onclick="triggerFolderImport()" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium">
+              重新导入文件夹
+            </button>
+          </div>
+
+          <!-- PDF 容器 -->
+          <div class="flex-1 relative bg-slate-700 flex items-center justify-center overflow-hidden">
+            <div id="builtInFullPaper" class="hidden" aria-label="原卷页"></div>
+            <iframe title="试卷或解析 PDF" id="pdfFrame" class="hidden w-full h-full border-0 bg-white"></iframe>
+
+            <!-- 未导入时的空状态引导 -->
+            <div id="pdfEmptyState" class="text-center p-6 max-w-md">
+              <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-800 border border-slate-600 flex items-center justify-center text-emerald-400">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </div>
+              <h3 class="text-white font-bold text-lg mb-2" id="pdfEmptyTitle">尚未加载本地真题 PDF</h3>
+              <p class="text-slate-300 text-sm mb-5 leading-relaxed" id="pdfEmptyDesc">
+                请先解压压缩包，然后点击下方按钮选择 <code class="text-emerald-300">军队文职2018-2026真题</code> 文件夹，浏览器将在本地直接打开原卷，无需上传服务器。
+              </p>
+              <button onclick="triggerFolderImport()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg transition">
+                一键选择本地真题文件夹
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧（约35%）：交互式电子答题卡 -->
+        <aside class="w-full lg:w-[35%] lg:min-w-[360px] lg:max-w-[480px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col overflow-hidden h-[55vh] lg:h-auto">
+          <!-- 答题卡头部控制条 -->
+          <div class="p-3.5 border-b border-slate-200 bg-slate-50 shrink-0 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-sm text-slate-900">电子答题卡</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold" id="sheetProgressBadge">0 / 110</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="text-xs text-slate-500">题数:</label>
+                <input type="number" id="sheetTotalInput" min="1" max="300" value="110" onchange="updateSheetTotal(this.value)"
+                  class="w-16 px-2 py-1 text-xs border border-slate-300 rounded-lg text-center font-mono focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <!-- 功能按钮行 -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="openBatchGradeModal()" class="flex-1 px-2.5 py-1.5 rounded-lg bg-mil-900 hover:bg-mil-800 text-white text-xs font-semibold transition">
+                核对答案批改
+              </button>
+              <button onclick="exportSheetAnswers()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-medium transition">
+                导出作答
+              </button>
+              <button onclick="confirmClearSheet()" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-medium transition">
+                清空
+              </button>
+            </div>
+
+            <!-- 批改结果条（核对后显示） -->
+            <div id="sheetGradeSummary" class="hidden px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between text-emerald-900">
+              <span id="sheetGradeText">批改完成：对 0 / 0 (0%)</span>
+              <button onclick="clearSheetGrading()" class="underline text-emerald-700 hover:text-emerald-900">清除批改</button>
+            </div>
+          </div>
+
+          <!-- 答题卡题目列表 -->
+          <div id="sheetRowsContainer" class="flex-1 overflow-y-auto divide-y divide-slate-100 px-3 py-1">
+            <!-- 由 JS 渲染 1 ~ N 题的 A/B/C/D 按钮 -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 全局 Toast 提示 ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== 通用弹窗 Modal ==================== -->
+  <div id="modalOverlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-base text-slate-900">标题</h3>
+        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 text-sm text-slate-600 max-h-[70vh] overflow-y-auto"></div>
+      <div id="modalFooter" class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 核心应用脚本 ==================== -->
+  <script>
+    /**
+     * 1. 真实压缩包数据结构元数据 (2018-2026)
+     * 严格对应「军队文职2018-2026真题.zip」目录结构
+     */
+    const YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+
+    const DATASET_META = {
+      2018: {
+        pub:  { available: true, hasAnswerPdf: false, combined: false, desc: '试题（网页回忆版）' },
+        math: { available: true, hasAnswerPdf: true,  combined: false, desc: '试题 + 答案解析（回忆整理版）' }
+      },
+      2019: {
+        pub:  { available: true, hasAnswerPdf: false, combined: false, desc: '试题（华图整理版）' },
+        math: { available: true, hasAnswerPdf: true,  combined: false, desc: '试题 + 答案解析（回忆整理版）' }
+      },
+      2020: {
+        pub:  { available: true, hasAnswerPdf: false, combined: false, desc: '试题（华图整理版）' },
+        math: { available: true, hasAnswerPdf: true,  combined: false, desc: '试题 + 答案解析（回忆整理版）' }
+      },
+      2021: {
+        pub:  { available: true, hasAnswerPdf: false, combined: false, desc: '试题（华图整理版）' },
+        math: { available: true, hasAnswerPdf: true,  combined: false, desc: '试题 + 答案解析（回忆整理版）' }
+      },
+      2022: {
+        pub:  { available: true,  hasAnswerPdf: true,  combined: false, desc: '试题 + 答案解析（回忆整理版）' },
+        math: { available: false, hasAnswerPdf: false, combined: false, desc: '压缩包中该年份数学一未收录' }
+      },
+      2023: {
+        pub:  { available: true, hasAnswerPdf: true, combined: true,  desc: '试题及答案解析合订版（回忆整理版）' },
+        math: { available: true, hasAnswerPdf: true, combined: false, desc: '试题 + 答案解析（回忆整理版）' }
+      },
+      2024: {
+        pub:  { available: true, hasAnswerPdf: false, combined: false, desc: '试题（回忆整理版）' },
+        math: { available: true, hasAnswerPdf: true,  combined: false, desc: '试题 + 答案解析（回忆整理版）' }
+      },
+      2025: {
+        pub:  { available: true, hasAnswerPdf: true, combined: true,  desc: '试题及答案解析合订版（回忆整理版）' },
+        math: { available: true, hasAnswerPdf: true, combined: false, desc: '试题 + 答案解析（回忆整理版）' }
+      },
+      2026: {
+        pub:  { available: true,  hasAnswerPdf: false, combined: false, desc: '试题（网页回忆版）' },
+        math: { available: false, hasAnswerPdf: false, combined: false, desc: '压缩包中该年份数学一未收录' }
+      }
+    };
+
+    /**
+     * 2. 内置高质量示例样题（用于快速体验逐题刷题模式）
+     */
+    const BUILT_IN_PAPERS = new Map((window.PAPERS || []).map(paper =>
+      [`${paper.year}_${paper.subject === 'public' ? 'pub' : 'math'}`, paper]));
+    const verdictLabels = {T: '正确', F: '错误'};
+    const getBuiltIn = () => BUILT_IN_PAPERS.get(getExamKey());
+    const pagePath = (paper, num) => `papers/${paper.id}/${num}.webp`;
+    const pdfPath = (paper, file) => `papers/${paper.id}/${file}.pdf`;
+    const formatAnswer = value => [...(value || '')].map(letter => verdictLabels[letter] || letter).join('、');
+    let readerQuestion;
+    let readerPage;
+    let readerZoom = false;
+
+    function openQuestionReader(q, locate = true) {
+      const reader = document.getElementById('builtInReader');
+      reader.classList.toggle('hidden', !q.page);
+      if (!q.page) {
+        readerQuestion = null;
+        reader.replaceChildren();
+        return;
+      }
+      const paper = getBuiltIn();
+      if (readerQuestion !== q) {
+        readerQuestion = q;
+        readerPage = q.page;
+        readerZoom = false;
+      }
+      const last = locate ? q.endPage : readerPage;
+      reader.innerHTML = `
+        <div class="paper-tools">
+          <span>原卷第 ${readerPage}${last > readerPage ? '–' + last : ''} / ${paper.pages} 页</span>
+          <div><button type="button" data-step="-1" ${readerPage === 1 ? 'disabled' : ''}>前一页</button>
+          <button type="button" data-step="1" ${readerPage === paper.pages ? 'disabled' : ''}>后一页</button>
+          <button type="button" data-zoom aria-pressed="${readerZoom}">${readerZoom ? '适应宽度' : '放大'}</button></div>
+        </div>
+        <div class="paper-scroll" tabindex="0" aria-label="可滚动的原卷">
+          ${Array.from({length:last-readerPage+1}, (_, i) => {
+            const page = readerPage + i;
+            return `<div class="sheet-image${readerZoom ? ' zoomed' : ''}"><img src="${pagePath(paper, page)}" alt="原卷第 ${page} 页">
+              ${page === q.page ? `<i style="top:${q.offset * 100}%" aria-hidden="true"></i>` : ''}</div>`;
+          }).join('')}
+        </div>`;
+      reader.querySelectorAll('[data-step]').forEach(button => {
+        button.onclick = () => {
+          readerPage += Number(button.dataset.step);
+          openQuestionReader(q, readerPage === q.page);
+        };
+      });
+      reader.querySelector('[data-zoom]').onclick = () => {
+        readerZoom = !readerZoom;
+        openQuestionReader(q, readerPage === q.page);
+      };
+      const viewport = reader.querySelector('.paper-scroll');
+      const img = viewport.querySelector('img');
+      const scroll = () => {
+        if (locate && img.isConnected) viewport.scrollTop = Math.max(0, img.clientHeight * q.offset - 28);
+      };
+      if (img.complete) requestAnimationFrame(scroll);
+      else img.addEventListener('load', scroll, {once:true});
+    }
+
+    function escapeText(text) {
+      const node = document.createElement('span');
+      node.textContent = text;
+      return node.innerHTML;
+    }
+
+    const SAMPLE_QUESTIONS = {
+      pub: [
+        {
+          id: 1, type: 'single',
+          stem: '【公共科目示例】中国式现代化是人口规模巨大的现代化，是全体人民共同富裕的现代化，是物质文明和精神文明相协调的现代化，是人与自然和谐共生的现代化，是（  ）的现代化。',
+          options: { A: '走和平发展道路', B: '以经济建设为中心', C: '坚持改革开放', D: '独立自主自力更生' },
+          answer: 'A',
+          analysis: '党的二十大报告明确指出，中国式现代化是人口规模巨大的现代化、全体人民共同富裕的现代化、物质文明和精神文明相协调的现代化、人与自然和谐共生的现代化、走和平发展道路的现代化。'
+        },
+        {
+          id: 2, type: 'single',
+          stem: '【公共科目示例】根据《中国人民解放军文职人员条例》，文职人员是指在军队编制岗位依法履行职责的（  ）人员，是军队人员的组成部分。',
+          options: { A: '现役', B: '非服兵役', C: '预备役', D: '聘用制临时' },
+          answer: 'B',
+          analysis: '《中国人民解放军文职人员条例》规定，文职人员是指在军队编制岗位依法履行职责的非服兵役人员，是军队人员的组成部分，依法享有国家工作人员相应的权利，履行相应的义务。'
+        },
+        {
+          id: 3, type: 'single',
+          stem: '【公共科目示例】某单位组织业务培训，参加培训的人员中，男员工比女员工多 20%，若女员工有 50 人，则参加此次培训的总人数为（  ）人。',
+          options: { A: '100', B: '110', C: '120', D: '130' },
+          answer: 'B',
+          analysis: '女员工 50 人，男员工比女员工多 20%，即男员工为 50 × (1 + 20%) = 60 人，总人数为 50 + 60 = 110 人。'
+        },
+        {
+          id: 4, type: 'multi',
+          stem: '【公共科目示例·多选】下列关于国防和军队现代化的说法，正确的有（  ）。',
+          options: {
+            A: '坚持党对人民军队的绝对领导',
+            B: '全面加强练兵备战，提高人民军队打赢能力',
+            C: '如期实现建军一百年奋斗目标',
+            D: '加快把人民军队建成世界一流军队'
+          },
+          answer: 'ABCD',
+          analysis: '以上四项均符合新时代强军目标与国防和军队现代化建设的战略部署。'
+        }
+      ],
+      math: [
+        {
+          id: 1, type: 'single',
+          stem: '【数学一示例】极限 lim(x→0) [ (sin 3x) / (2x) ] 的值为（  ）。',
+          options: { A: '0', B: '2/3', C: '3/2', D: '1' },
+          answer: 'C',
+          analysis: '利用等价无穷小 sin 3x ~ 3x (x→0)，原式 = lim(x→0) (3x / 2x) = 3/2。'
+        },
+        {
+          id: 2, type: 'single',
+          stem: '【数学一示例】设函数 f(x) = x³ - 3x，则 f(x) 在区间 [-2, 2] 上的最大值为（  ）。',
+          options: { A: '0', B: '2', C: '4', D: '-2' },
+          answer: 'B',
+          analysis: '求导得 f\'(x) = 3x² - 3 = 0，驻点为 x = ±1。计算端点与驻点函数值：f(-2) = -2，f(-1) = 2，f(1) = -2，f(2) = 2，故最大值为 2。'
+        },
+        {
+          id: 3, type: 'single',
+          stem: '【数学一示例】设 A 为 3 阶方阵，且 |A| = 2，则行列式 |2A⁻¹| 的值为（  ）。',
+          options: { A: '1', B: '2', C: '4', D: '8' },
+          answer: 'C',
+          analysis: '由行列式性质：|kA⁻¹| = kⁿ |A|⁻¹ = 2³ × (1/2) = 8 × 1/2 = 4。'
+        },
+        {
+          id: 4, type: 'single',
+          stem: '【数学一示例】设随机变量 X 服从正态分布 N(2, 4)，则数学期望 E(2X - 1) 与方差 D(2X - 1) 分别为（  ）。',
+          options: { A: '3 和 8', B: '3 和 16', C: '4 和 16', D: '4 和 8' },
+          answer: 'B',
+          analysis: '由 X ~ N(2, 4) 知 E(X)=2，D(X)=4。故 E(2X-1) = 2E(X)-1 = 3；D(2X-1) = 2²D(X) = 16。'
+        }
+      ]
+    };
+
+    /**
+     * 3. 全局应用状态
+     */
+    const state = {
+      view: 'years',          // 'years' | 'subjects' | 'exam'
+      year: null,             // 2018 - 2026
+      subject: null,          // 'pub' | 'math'
+      examMode: 'quiz',       // 'quiz' | 'pdf'
+      localPdfs: {},          // { '2023_pub': { questionUrl, answerUrl, questionName, answerName } }
+      localPdfCount: 0,
+      customBank: {},         // { '2023_pub': [ ...questions ] }
+
+      // 逐题模式状态
+      quiz: {
+        questions: [],
+        currentIndex: 0,
+        answers: {},          // { qIndex: 'A' | 'AC' }
+        flags: {},            // { qIndex: true }
+        submitted: false,
+        wrongOnly: false,
+        isSample: true
+      },
+
+      // PDF 电子答题卡状态
+      pdf: {
+        activeTab: 'question', // 'question' | 'answer'
+        total: 110,
+        answers: {},           // { 1: 'A', 2: 'BC' }
+        multiMode: {},         // { 1: true }
+        flags: {},             // { 1: true }
+        gradeKey: null         // { 1: 'A', 2: 'B' }
+      },
+
+      // 计时器状态
+      timer: {
+        seconds: 120 * 60,
+        running: false,
+        intervalId: null
+      }
+    };
+
+    // ==================== 初始化与事件绑定 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCustomBankFromStorage();
+      renderYearGrid();
+
+      // 绑定文件夹导入
+      document.getElementById('folderInput').addEventListener('change', handleFolderImport);
+      // 绑定 JSON 题库导入
+      document.getElementById('jsonInput').addEventListener('change', handleJsonImport);
+      // 绑定键盘快捷键（逐题模式）
+      document.addEventListener('keydown', handleKeyboardShortcuts);
+    });
+
+    function getExamKey(year = state.year, subject = state.subject) {
+      return `${year}_${subject}`;
+    }
+
+    function getSubjectLabel(subject) {
+      return subject === 'pub' ? '公共科目' : '数学一';
+    }
+
+    // ==================== 本地文件夹 PDF 解析 ====================
+    function triggerFolderImport() {
+      document.getElementById('folderInput').click();
+    }
+
+    function handleFolderImport(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let matchedCount = 0;
+
+      files.forEach(file => {
+        if (!file.name.toLowerCase().endsWith('.pdf')) return;
+        const relPath = (file.webkitRelativePath || file.name).replace(/\\/g, '/');
+
+        // 匹配科目
+        let subject = null;
+        if (relPath.includes('公共科目')) subject = 'pub';
+        else if (relPath.includes('数学一')) subject = 'math';
+
+        // 匹配年份 (2018-2026)
+        const yearMatch = relPath.match(/(201[89]|202[0-6])/);
+        if (!subject || !yearMatch) return;
+
+        const year = yearMatch[1];
+        const key = `${year}_${subject}`;
+        if (!state.localPdfs[key]) {
+          state.localPdfs[key] = { questionUrl: null, answerUrl: null, questionName: '', answerName: '' };
+        }
+
+        const blobUrl = URL.createObjectURL(file);
+        const name = file.name;
+
+        // 识别试题 / 答案解析 / 合订版
+        if (name.includes('试题及答案') || name.includes('试题与答案')) {
+          state.localPdfs[key].questionUrl = blobUrl;
+          state.localPdfs[key].answerUrl = blobUrl;
+          state.localPdfs[key].questionName = name;
+          state.localPdfs[key].answerName = name;
+        } else if (name.includes('答案') || name.includes('解析')) {
+          state.localPdfs[key].answerUrl = blobUrl;
+          state.localPdfs[key].answerName = name;
+        } else {
+          state.localPdfs[key].questionUrl = blobUrl;
+          state.localPdfs[key].questionName = name;
+        }
+        matchedCount++;
+      });
+
+      e.target.value = ''; // 允许重复选择
+
+      if (matchedCount > 0) {
+        state.localPdfCount = matchedCount;
+        const dot = document.getElementById('localPdfDot');
+        const txt = document.getElementById('localPdfText');
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (txt) txt.textContent = `已加载 ${matchedCount} 份PDF`;
+
+        showToast(`成功解析并加载 ${matchedCount} 份本地真题 PDF！`, 'success');
+        // 刷新当前视图
+        if (state.view === 'years') renderYearGrid();
+        else if (state.view === 'subjects') renderSubjectView();
+        else if (state.view === 'exam' && state.examMode === 'pdf') renderPdfViewer();
+      } else {
+        showToast('未在所选文件夹中匹配到「公共科目/数学一 + 年份」的 PDF 文件', 'error');
+      }
+    }
+
+    // ==================== JSON 题库导入 ====================
+    function triggerJsonImport() {
+      document.getElementById('jsonInput').click();
+    }
+
+    function loadCustomBankFromStorage() {
+      try {
+        const saved = localStorage.getItem('jdwz_custom_bank');
+        if (saved) state.customBank = JSON.parse(saved);
+      } catch (err) {
+        console.warn('读取本地题库失败', err);
+      }
+    }
+
+    function handleJsonImport(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let totalImported = 0;
+      let processed = 0;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            // 支持单套试卷格式 { year, subject, questions: [...] } 或数组格式
+            const items = Array.isArray(data) ? data : [data];
+            items.forEach(item => {
+              const year = String(item.year || '');
+              const subj = (item.subject === 'math' || item.subject === '数学一') ? 'math' : 'pub';
+              if (year && Array.isArray(item.questions) && item.questions.length > 0) {
+                state.customBank[`${year}_${subj}`] = item.questions;
+                totalImported += item.questions.length;
+              }
+            });
+          } catch (err) {
+            showToast(`解析 ${file.name} 失败：JSON 格式不正确`, 'error');
+          }
+          processed++;
+          if (processed === files.length) {
+            try {
+              localStorage.setItem('jdwz_custom_bank', JSON.stringify(state.customBank));
+            } catch (err) {}
+            if (totalImported > 0) {
+              showToast(`成功导入 ${totalImported} 道题目到本地题库！`, 'success');
+              if (state.view === 'years') renderYearGrid();
+              else if (state.view === 'subjects') renderSubjectView();
+              else if (state.view === 'exam' && state.examMode === 'quiz') initQuizMode();
+            }
+          }
+        };
+        reader.readAsText(file);
+      });
+      e.target.value = '';
+    }
+
+    // ==================== 视图切换 ====================
+    function switchView(viewName) {
+      state.view = viewName;
+      document.getElementById('view-years').classList.toggle('hidden', viewName !== 'years');
+      document.getElementById('view-subjects').classList.toggle('hidden', viewName !== 'subjects');
+      document.getElementById('view-exam').classList.toggle('hidden', viewName !== 'exam');
+      document.getElementById('mainHeader').classList.toggle('hidden', viewName === 'exam');
+    }
+
+    function goHome() {
+      stopTimer();
+      switchView('years');
+      renderYearGrid();
+    }
+
+    function selectYear(year) {
+      state.year = year;
+      switchView('subjects');
+      renderSubjectView();
+    }
+
+    function exitExam() {
+      stopTimer();
+      switchView('subjects');
+      renderSubjectView();
+    }
+
+    // ==================== 渲染视图 1：年份卡片 ====================
+    function renderYearGrid() {
+      const grid = document.getElementById('yearGrid');
+      grid.innerHTML = YEARS.map(year => {
+        const meta = DATASET_META[year];
+        const pubPdf = state.localPdfs[`${year}_pub`];
+        const mathPdf = state.localPdfs[`${year}_math`];
+        const pubJsonCount = (state.customBank[`${year}_pub`] || BUILT_IN_PAPERS.get(`${year}_pub`)?.questions || []).length;
+        const mathJsonCount = (state.customBank[`${year}_math`] || BUILT_IN_PAPERS.get(`${year}_math`)?.questions || []).length;
+
+        return `
+          <div onclick="selectYear(${year})" class="group bg-white rounded-2xl border border-slate-200 hover:border-emerald-500 hover:shadow-lg transition-all duration-200 p-5 cursor-pointer flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-emerald-50 to-transparent rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-2xl font-extrabold text-mil-900 group-hover:text-emerald-700 transition">${year} 年</span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition">
+                  进入选题 →
+                </span>
+              </div>
+
+              <!-- 公共科目状态 -->
+              <div class="space-y-2 mt-3">
+                <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-slate-50 border border-slate-100">
+                  <span class="font-semibold text-slate-700">公共科目</span>
+                  <div class="flex items-center gap-1.5">
+                    ${meta.pub.hasAnswerPdf
+                      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">含试题+解析</span>'
+                      : '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">含试题</span>'}
+                    ${pubPdf ? '<span class="w-2 h-2 rounded-full bg-emerald-500" title="已加载本地PDF"></span>' : ''}
+                    ${pubJsonCount ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${pubJsonCount}题</span>` : ''}
+                  </div>
+                </div>
+
+                <!-- 数学一状态 -->
+                <div class="flex items-center justify-between text-xs p-2 rounded-lg ${meta.math.available ? 'bg-slate-50 border-slate-100' : 'bg-slate-50/60 border-dashed border-slate-200'} border">
+                  <span class="font-semibold ${meta.math.available ? 'text-slate-700' : 'text-slate-400'}">数学一</span>
+                  <div class="flex items-center gap-1.5">
+                    ${meta.math.available
+                      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">含试题+解析</span>'
+                      : '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-medium">未收录</span>'}
+                    ${mathPdf ? '<span class="w-2 h-2 rounded-full bg-emerald-500" title="已加载本地PDF"></span>' : ''}
+                    ${mathJsonCount ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${mathJsonCount}题</span>` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 渲染视图 2：科目选择 ====================
+    function renderSubjectView() {
+      const year = state.year;
+      const meta = DATASET_META[year];
+      document.getElementById('selectedYearTitle').textContent = `${year}年 军队文职真题`;
+
+      const subjects = [
+        { key: 'pub', name: '公共科目', icon: '📘', defaultCount: 110, info: meta.pub },
+        { key: 'math', name: '数学一', icon: '📐', defaultCount: 75, info: meta.math }
+      ];
+
+      const grid = document.getElementById('subjectGrid');
+      grid.innerHTML = subjects.map(s => {
+        const examKey = `${year}_${s.key}`;
+        const pdf = state.localPdfs[examKey];
+        const jsonList = state.customBank[examKey] || [];
+        const builtIn = BUILT_IN_PAPERS.get(examKey);
+        const available = s.info.available;
+
+        return `
+          <div class="bg-white rounded-2xl border ${available ? 'border-slate-200 shadow-sm' : 'border-dashed border-slate-300 bg-slate-50/70'} p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl ${available ? 'bg-mil-900 text-white' : 'bg-slate-200 text-slate-400'} flex items-center justify-center text-2xl">
+                    ${s.icon}
+                  </div>
+                  <div>
+                    <h3 class="text-xl font-bold ${available ? 'text-slate-900' : 'text-slate-400'}">${s.name}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">${s.info.desc}</p>
+                  </div>
+                </div>
+                ${available
+                  ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">已收录</span>'
+                  : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-500">未收录</span>'}
+              </div>
+
+              <!-- 文件与题库状态标签 -->
+              <div class="flex flex-wrap gap-2 mb-6 text-xs">
+                ${available ? `
+                  <span class="px-2.5 py-1 rounded-lg ${pdf && pdf.questionUrl ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                    ${pdf && pdf.questionUrl ? '✓ 本地试题PDF已就绪' : builtIn ? '原卷已内置' : '○ 未导入本地试题PDF'}
+                  </span>
+                  ${s.info.hasAnswerPdf ? `
+                    <span class="px-2.5 py-1 rounded-lg ${pdf && pdf.answerUrl ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                      ${pdf && pdf.answerUrl ? '✓ 本地解析PDF已就绪' : builtIn?.answers ? '解析 PDF 已内置' : '○ 含解析PDF(待导入)'}
+                    </span>
+                  ` : ''}
+                  <span class="px-2.5 py-1 rounded-lg ${jsonList.length ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-500'}">
+                    ${jsonList.length ? `✓ 已加载 ${jsonList.length} 道JSON题目` : builtIn ? `内置 ${builtIn.questions.length} 道原卷题目` : '内置示例样题'}
+                  </span>
+                ` : `
+                  <div class="w-full p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-800 text-xs leading-relaxed">
+                    说明：在「军队文职2018-2026真题.zip」压缩包中，${year}年数学一仅包含「未收录说明.txt」，暂无该年份试卷文件。
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <!-- 进入模式按钮 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+              <button ${available ? `onclick="enterExam('${s.key}', 'quiz')"` : 'disabled'}
+                class="px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 ${available ? 'bg-mil-900 hover:bg-mil-800 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                <span>⚡ 在线逐题刷真题</span>
+              </button>
+              <button ${available ? `onclick="enterExam('${s.key}', 'pdf')"` : 'disabled'}
+                class="px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 ${available ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                <span>📄 原卷 + 答题卡</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 进入考场 ====================
+    function enterExam(subject, mode) {
+      state.subject = subject;
+      document.getElementById('examTitle').textContent = `${state.year}年 ${getSubjectLabel(subject)}`;
+      switchView('exam');
+      resetTimer();
+      startTimer();
+      switchExamMode(mode);
+    }
+
+    function switchExamMode(mode) {
+      state.examMode = mode;
+      const isQuiz = mode === 'quiz';
+
+      document.getElementById('mode-quiz').classList.toggle('hidden', !isQuiz);
+      document.getElementById('mode-pdf').classList.toggle('hidden', isQuiz);
+      document.getElementById('submitQuizBtn').classList.toggle('hidden', !isQuiz);
+
+      // 更新顶部 Tab 样式
+      const tabQuiz = document.getElementById('tabModeQuiz');
+      const tabPdf = document.getElementById('tabModePdf');
+      if (isQuiz) {
+        tabQuiz.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow transition';
+        tabPdf.className = 'px-3 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition';
+        initQuizMode();
+      } else {
+        tabPdf.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow transition';
+        tabQuiz.className = 'px-3 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition';
+        initPdfMode();
+      }
+    }
+
+    function toggleExamModeMobile() {
+      switchExamMode(state.examMode === 'quiz' ? 'pdf' : 'quiz');
+    }
+
+    // ==================== 计时器逻辑 ====================
+    function updateTimerUI() {
+      const m = Math.floor(state.timer.seconds / 60);
+      const s = state.timer.seconds % 60;
+      document.getElementById('timerDisplay').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timer.running = true;
+      document.getElementById('timerToggleBtn').textContent = '暂停';
+      state.timer.intervalId = setInterval(() => {
+        if (state.timer.seconds > 0) {
+          state.timer.seconds--;
+          updateTimerUI();
+        } else {
+          stopTimer();
+          showToast('考试倒计时已结束！', 'info');
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      state.timer.running = false;
+      if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+      const btn = document.getElementById('timerToggleBtn');
+      if (btn) btn.textContent = '继续';
+    }
+
+    function toggleTimer() {
+      if (state.timer.running) stopTimer();
+      else startTimer();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      state.timer.seconds = 120 * 60;
+      updateTimerUI();
+    }
+
+    // ==================== 模式一：逐题刷题逻辑 ====================
+    function initQuizMode() {
+      const key = getExamKey();
+      const custom = state.customBank[key];
+      const hasCustom = Array.isArray(custom) && custom.length > 0;
+
+      const builtIn = getBuiltIn();
+      state.quiz.source = hasCustom ? 'custom' : builtIn ? 'built-in' : 'demo';
+      state.quiz.questions = hasCustom ? custom : builtIn ? builtIn.questions.map(q => ({
+        number:q.n, type:q.type, stem:q.note || '',
+        page:q.p, endPage:q.end, offset:q.y, answer:q.a,
+        options:Object.fromEntries([...q.options].map(letter => [letter, '']))
+      })) : SAMPLE_QUESTIONS[state.subject];
+      state.quiz.isSample = !hasCustom && !builtIn;
+      readerQuestion = null;
+      state.quiz.currentIndex = 0;
+      state.quiz.wrongOnly = false;
+
+      // 从 localStorage 恢复作答进度
+      const saved = loadQuizProgress(key);
+      state.quiz.answers = saved.answers || {};
+      state.quiz.flags = saved.flags || {};
+      state.quiz.submitted = !!saved.submitted;
+      state.quiz.currentIndex = Math.min(saved.index || 0, state.quiz.questions.length - 1);
+
+      document.getElementById('sampleNoticeBanner').classList.toggle('hidden', !state.quiz.isSample);
+      renderQuizQuestion();
+      renderQuizCard();
+      if (state.quiz.submitted) renderQuizResultBanner();
+      else document.getElementById('quizResultBanner').classList.add('hidden');
+    }
+
+    function saveQuizProgress() {
+      const key = `jdwz_quiz_${getExamKey()}_${state.quiz.source}`;
+      try {
+        localStorage.setItem(key, JSON.stringify({
+          answers: state.quiz.answers,
+          flags: state.quiz.flags,
+          submitted: state.quiz.submitted,
+          index:state.quiz.currentIndex
+        }));
+      } catch (e) {}
+    }
+
+    function loadQuizProgress(examKey) {
+      try {
+        const raw = localStorage.getItem(`jdwz_quiz_${examKey}_${state.quiz.source}`);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function renderQuizQuestion() {
+      const list = state.quiz.questions;
+      const idx = state.quiz.currentIndex;
+      const q = list[idx];
+      if (!q) return;
+
+      const userAns = state.quiz.answers[idx] || '';
+      const isMulti = q.type === 'multi' || (q.answer && q.answer.length > 1);
+      const isFlagged = !!state.quiz.flags[idx];
+
+      document.getElementById('qNumber').textContent = `第 ${q.number || idx + 1} 题`;
+      document.getElementById('qTypeBadge').textContent = q.type === 'judge' ? '判断题' : isMulti ? '多选题' : '单选题';
+      document.getElementById('qTypeBadge').className = isMulti
+        ? 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-700'
+        : 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700';
+
+      document.getElementById('qStem').textContent = q.stem;
+      document.getElementById('qStem').classList.toggle('hidden', !q.stem);
+      if (readerQuestion !== q) openQuestionReader(q);
+      document.getElementById('qProgressText').textContent = `${idx + 1} / ${list.length}`;
+
+      // 标记按钮状态
+      const flagBtn = document.getElementById('qFlagBtn');
+      document.getElementById('qFlagText').textContent = isFlagged ? '已标记' : '标记本题';
+      flagBtn.className = isFlagged
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-700 transition'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-500 hover:bg-amber-50 hover:text-amber-600 transition';
+
+      // 渲染 A/B/C/D 选项
+      const optsEl = document.getElementById('qOptions');
+      optsEl.classList.toggle('built-in-options', !!q.page);
+      optsEl.innerHTML = Object.keys(q.options || {}).filter(letter => /^[A-EFT]$/.test(letter)).map(letter => {
+        const text = q.options[letter] || '';
+        const selected = userAns.includes(letter);
+        const correct = (q.answer || '').includes(letter);
+
+        let cardCls = 'border-slate-200 hover:border-emerald-400 hover:bg-slate-50 text-slate-700';
+        let badgeCls = 'bg-slate-100 text-slate-600 border-slate-200';
+
+        if (state.quiz.submitted) {
+          if (correct) {
+            cardCls = 'border-emerald-500 bg-emerald-50/70 text-emerald-900';
+            badgeCls = 'bg-emerald-600 text-white border-emerald-600';
+          } else if (selected && q.answer) {
+            cardCls = 'border-rose-400 bg-rose-50/70 text-rose-900';
+            badgeCls = 'bg-rose-500 text-white border-rose-500';
+          }
+        }
+        if (selected && (!state.quiz.submitted || !q.answer)) {
+          cardCls = 'border-emerald-600 bg-emerald-50 text-emerald-900 shadow-xs';
+          badgeCls = 'bg-emerald-600 text-white border-emerald-600';
+        }
+
+        return `
+          <button onclick="selectQuizOption('${letter}')" aria-pressed="${selected}" ${state.quiz.submitted ? 'disabled' : ''}
+            class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3.5 ${cardCls}">
+            <span class="w-8 h-8 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 transition ${badgeCls}">
+              ${verdictLabels[letter] || letter}
+            </span>
+            ${text ? `<span class="text-sm sm:text-base leading-snug">${escapeText(text)}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // 答案与解析区
+      const analysisBox = document.getElementById('qAnalysisBox');
+      if (state.quiz.submitted) {
+        analysisBox.classList.remove('hidden');
+        document.getElementById('qCorrectAns').textContent = formatAnswer(q.answer) || '暂无参考答案';
+        document.getElementById('qUserAns').textContent = formatAnswer(userAns) || '未作答';
+        document.getElementById('qAnalysisText').textContent = q.analysis || (getBuiltIn()?.answers ? '可打开上方的原版解析 PDF。' : '附件未提供本卷解析。');
+      } else {
+        analysisBox.classList.add('hidden');
+      }
+
+      document.getElementById('btnPrevQ').disabled = idx === 0;
+      document.getElementById('btnNextQ').disabled = idx === list.length - 1;
+    }
+
+    function selectQuizOption(letter) {
+      if (state.quiz.submitted) return;
+      const idx = state.quiz.currentIndex;
+      const q = state.quiz.questions[idx];
+      if (!q || !Object.hasOwn(q.options || {}, letter)) return;
+      const isMulti = q.type === 'multi' || (q.answer && q.answer.length > 1);
+
+      if (isMulti) {
+        let cur = state.quiz.answers[idx] || '';
+        if (cur.includes(letter)) cur = cur.replace(letter, '');
+        else cur = (cur + letter).split('').sort().join('');
+        state.quiz.answers[idx] = cur;
+      } else {
+        state.quiz.answers[idx] = letter;
+      }
+
+      saveQuizProgress();
+      renderQuizQuestion();
+      renderQuizCard();
+    }
+
+    function toggleCurrentFlag() {
+      const idx = state.quiz.currentIndex;
+      state.quiz.flags[idx] = !state.quiz.flags[idx];
+      saveQuizProgress();
+      renderQuizQuestion();
+      renderQuizCard();
+    }
+
+    function prevQuestion() {
+      if (state.quiz.currentIndex > 0) {
+        state.quiz.currentIndex--;
+        saveQuizProgress();
+      renderQuizQuestion();
+        renderQuizCard();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.quiz.currentIndex < state.quiz.questions.length - 1) {
+        state.quiz.currentIndex++;
+        saveQuizProgress();
+      renderQuizQuestion();
+        renderQuizCard();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      state.quiz.currentIndex = idx;
+      saveQuizProgress();
+      renderQuizQuestion();
+      renderQuizCard();
+    }
+
+    function renderQuizCard() {
+      const list = state.quiz.questions;
+      const grid = document.getElementById('quizCardGrid');
+      let answeredCount = 0;
+
+      grid.innerHTML = list.map((q, idx) => {
+        const ans = state.quiz.answers[idx] || '';
+        if (ans) answeredCount++;
+        const isCurrent = idx === state.quiz.currentIndex;
+        const isFlag = !!state.quiz.flags[idx];
+        const isWrong = state.quiz.submitted && q.answer && ans !== q.answer;
+
+        if (state.quiz.wrongOnly && !isWrong) return '';
+
+        let cls = 'bg-white border-slate-200 text-slate-600 hover:border-emerald-400';
+        if (state.quiz.submitted && q.answer) {
+          cls = ans === q.answer
+            ? 'bg-emerald-600 border-emerald-600 text-white'
+            : 'bg-rose-500 border-rose-500 text-white';
+        } else if (ans) {
+          cls = 'bg-emerald-600 border-emerald-600 text-white';
+        }
+
+        const ring = isCurrent ? 'ring-2 ring-offset-1 ring-mil-900' : '';
+        const flagDot = isFlag ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white"></span>' : '';
+
+        return `
+          <button onclick="jumpToQuestion(${idx})" class="relative h-9 rounded-lg border text-xs font-semibold transition ${cls} ${ring}">
+            ${q.number || idx + 1}
+            ${flagDot}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('quizCardStats').textContent = `已答 ${answeredCount}/${list.length}`;
+    }
+
+    function submitQuiz() {
+      state.quiz.submitted = true;
+      stopTimer();
+      saveQuizProgress();
+      renderQuizResultBanner();
+      renderQuizQuestion();
+      renderQuizCard();
+      showToast('已交卷，可在答题卡中查看作答结果。', 'success');
+    }
+
+    function renderQuizResultBanner() {
+      const list = state.quiz.questions;
+      let correct = 0;
+      list.forEach((q, i) => {
+        if ((state.quiz.answers[i] || '') === q.answer) correct++;
+      });
+      const total = list.filter(q => q.answer).length;
+      const accuracy = total ? Math.round((correct / total) * 100) : null;
+      const review = document.getElementById('builtInReview');
+      const builtIn = getBuiltIn();
+      review.classList.toggle('hidden', !(state.quiz.source === 'built-in' && builtIn?.answers));
+      if (builtIn?.answers) review.href = pdfPath(builtIn, 'answers');
+      document.getElementById('btnWrongOnly').disabled = !total;
+      document.getElementById('btnWrongOnly').textContent = state.quiz.wrongOnly ? '查看全部题目' : '只看错题';
+      document.getElementById('resScore').textContent = accuracy === null ? '—' : accuracy;
+      document.getElementById('resAccuracy').textContent = accuracy === null ? '暂无参考答案' : `${accuracy}%`;
+      document.getElementById('resCount').textContent = `${correct} / ${total}`;
+      document.getElementById('quizResultBanner').classList.remove('hidden');
+    }
+
+    function toggleWrongOnly() {
+      state.quiz.wrongOnly = !state.quiz.wrongOnly;
+      const btn = document.getElementById('btnWrongOnly');
+      btn.textContent = state.quiz.wrongOnly ? '查看全部题目' : '只看错题';
+      renderQuizCard();
+    }
+
+    function resetQuiz() {
+      state.quiz.answers = {};
+      state.quiz.flags = {};
+      state.quiz.submitted = false;
+      state.quiz.wrongOnly = false;
+      state.quiz.currentIndex = 0;
+      saveQuizProgress();
+      document.getElementById('quizResultBanner').classList.add('hidden');
+      resetTimer();
+      startTimer();
+      renderQuizQuestion();
+      renderQuizCard();
+      showToast('已重置本套试卷，重新开始计时', 'info');
+    }
+
+    function handleKeyboardShortcuts(e) {
+      if (state.view !== 'exam' || state.examMode !== 'quiz') return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      const k = e.key.toUpperCase();
+      if (/^[A-EFT]$/.test(k)) {
+        e.preventDefault();
+        selectQuizOption(k);
+      } else if (e.key === 'ArrowLeft') {
+        prevQuestion();
+      } else if (e.key === 'ArrowRight') {
+        nextQuestion();
+      }
+    }
+
+    // ==================== 模式二：PDF 原卷 + 电子答题卡 ====================
+    function initPdfMode() {
+      const builtIn = getBuiltIn();
+      const defaultTotal = builtIn?.questions.at(-1)?.n || (state.subject === 'pub' ? 110 : 75);
+      state.pdf.builtInQuestions = builtIn && !state.localPdfs[getExamKey()]?.questionUrl
+        ? new Map(builtIn.questions.map(q => [q.n,q])) : null;
+      const saved = loadSheetProgress(getExamKey());
+
+      state.pdf.total = saved.total || defaultTotal;
+      state.pdf.answers = saved.answers || {};
+      state.pdf.multiMode = saved.multiMode || Object.fromEntries(
+        (builtIn?.questions || []).filter(q => q.type === 'multi').map(q => [q.n,true]));
+      state.pdf.flags = saved.flags || {};
+      state.pdf.gradeKey = saved.gradeKey || null;
+      state.pdf.activeTab = 'question';
+
+      document.getElementById('sheetTotalInput').value = state.pdf.total;
+      renderPdfViewer();
+      renderSheetRows();
+    }
+
+    function saveSheetProgress() {
+      try {
+        localStorage.setItem(`jdwz_sheet_${getExamKey()}`, JSON.stringify({
+          total: state.pdf.total,
+          answers: state.pdf.answers,
+          multiMode: state.pdf.multiMode,
+          flags: state.pdf.flags,
+          gradeKey: state.pdf.gradeKey
+        }));
+      } catch (e) {}
+    }
+
+    function loadSheetProgress(examKey) {
+      try {
+        const raw = localStorage.getItem(`jdwz_sheet_${examKey}`);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function switchPdfTab(tab) {
+      state.pdf.activeTab = tab;
+      renderPdfViewer();
+    }
+
+    function renderPdfViewer() {
+      const key = getExamKey();
+      const pdf = state.localPdfs[key];
+      const meta = DATASET_META[state.year][state.subject];
+      const isQ = state.pdf.activeTab === 'question';
+
+      const tabQ = document.getElementById('pdfTabQuestion');
+      const tabA = document.getElementById('pdfTabAnswer');
+
+      tabQ.className = isQ
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition';
+      tabA.className = !isQ
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition';
+
+      const frame = document.getElementById('pdfFrame');
+      const empty = document.getElementById('pdfEmptyState');
+      const paper = getBuiltIn();
+      const full = document.getElementById('builtInFullPaper');
+      const importedUrl = pdf ? (isQ ? pdf.questionUrl : pdf.answerUrl) : null;
+      const showBuiltIn = !!paper && !importedUrl;
+      full.classList.toggle('hidden', !showBuiltIn);
+      if (showBuiltIn) {
+        frame.src = 'about:blank';
+        frame.classList.add('hidden');
+        empty.classList.add('hidden');
+        if (isQ) {
+          const link = paper.paper ? `<a href="${pdfPath(paper,'paper')}" target="_blank" rel="noopener">另开原卷 PDF</a>` : '';
+          full.innerHTML = link + Array.from({length:paper.pages}, (_,i) =>
+            `<img src="${pagePath(paper,i+1)}" loading="lazy" alt="原卷第 ${i+1} 页">`).join('');
+        } else {
+          full.innerHTML = paper.answers
+            ? `<a href="${pdfPath(paper,'answers')}" target="_blank" rel="noopener">打开原版答案解析 PDF</a>`
+            : '<p>附件未提供本卷的答案解析。</p>';
+        }
+        full.scrollTop = 0;
+        return;
+      }
+      full.replaceChildren();
+      const url = importedUrl;
+      if (url) {
+        frame.src = url;
+        frame.classList.remove('hidden');
+        empty.classList.add('hidden');
+      } else {
+        frame.src = 'about:blank';
+        frame.classList.add('hidden');
+        empty.classList.remove('hidden');
+        if (!isQ && !meta.hasAnswerPdf) {
+          document.getElementById('pdfEmptyTitle').textContent = '该年份压缩包未单独收录答案解析 PDF';
+          document.getElementById('pdfEmptyDesc').textContent = `${state.year}年${getSubjectLabel(state.subject)}仅收录了试题 PDF，你可以切回「查看试题 PDF」继续刷题。`;
+        } else {
+          document.getElementById('pdfEmptyTitle').textContent = '尚未加载本地真题 PDF';
+          document.getElementById('pdfEmptyDesc').textContent = '点击下方按钮选择解压后的「军队文职2018-2026真题」文件夹，即可在此直接预览原卷。';
+        }
+      }
+    }
+
+    function updateSheetTotal(val) {
+      const n = Math.max(1, Math.min(300, parseInt(val, 10) || 100));
+      state.pdf.total = n;
+      document.getElementById('sheetTotalInput').value = n;
+      saveSheetProgress();
+      renderSheetRows();
+    }
+
+    function renderSheetRows() {
+      const container = document.getElementById('sheetRowsContainer');
+      const total = state.pdf.total;
+      const gradeKey = state.pdf.gradeKey;
+      let answered = 0;
+      let gradedTotal = 0;
+      let gradedCorrect = 0;
+
+      const rowsHtml = [];
+      const builtInQuestions = state.pdf.builtInQuestions;
+      const original = builtInQuestions && total === getBuiltIn()?.questions.at(-1)?.n;
+      const questionNumbers = original ? [...builtInQuestions.keys()] : Array.from({length:total},(_,i)=>i+1);
+      for (const i of questionNumbers) {
+        const ans = state.pdf.answers[i] || '';
+        if (ans) answered++;
+        const isMulti = !!state.pdf.multiMode[i];
+        const isFlag = !!state.pdf.flags[i];
+        const std = gradeKey && gradeKey[i] ? gradeKey[i] : null;
+
+        let statusTag = '';
+        if (std) {
+          gradedTotal++;
+          if (ans === std) {
+            gradedCorrect++;
+            statusTag = `<span class="text-[11px] font-bold text-emerald-600 ml-1">✓</span>`;
+          } else {
+            statusTag = `<span class="text-[11px] font-bold text-rose-500 ml-1" title="正确答案:${formatAnswer(std)}">✗(${formatAnswer(std)})</span>`;
+          }
+        }
+
+        const btns = [...(builtInQuestions?.get(i)?.options ?? 'ABCD')].map(letter => {
+          const active = ans.includes(letter);
+          let cls = 'bg-slate-50 border-slate-200 text-slate-600 hover:border-emerald-400';
+          if (std) {
+            if (std.includes(letter)) cls = 'bg-emerald-600 border-emerald-600 text-white';
+            else if (active) cls = 'bg-rose-500 border-rose-500 text-white';
+          } else if (active) {
+            cls = 'bg-emerald-600 border-emerald-600 text-white shadow-xs';
+          }
+          return `<button onclick="clickSheetOption(${i}, '${letter}')" class="sheet-option w-8 h-8 rounded-lg border text-xs font-bold transition ${cls}">${verdictLabels[letter] || letter}</button>`;
+        }).join('');
+
+        rowsHtml.push(`
+          <div class="py-2 flex items-center justify-between gap-2 ${isFlag ? 'bg-amber-50/60 -mx-3 px-3' : ''}">
+            <div class="flex items-center gap-1.5 min-w-[60px]">
+              <span class="text-xs font-mono font-bold text-slate-500 w-7">${i}.</span>
+              ${statusTag}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${btns}
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="toggleSheetMulti(${i})" title="切换单选/多选"
+                class="px-1.5 py-1 rounded text-[10px] font-medium border transition ${isMulti ? 'bg-purple-100 border-purple-300 text-purple-700' : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'}">
+                ${isMulti ? '多' : '单'}
+              </button>
+              <button onclick="toggleSheetFlag(${i})" title="标记存疑题"
+                class="p-1 rounded border transition ${isFlag ? 'bg-amber-100 border-amber-300 text-amber-600' : 'bg-white border-slate-200 text-slate-300 hover:text-amber-500'}">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/></svg>
+              </button>
+            </div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = rowsHtml.join('');
+      document.getElementById('sheetProgressBadge').textContent = `${answered} / ${questionNumbers.length}`;
+
+      const summaryEl = document.getElementById('sheetGradeSummary');
+      if (gradeKey && gradedTotal > 0) {
+        const acc = Math.round((gradedCorrect / gradedTotal) * 100);
+        document.getElementById('sheetGradeText').textContent = `批改完成：对 ${gradedCorrect} / ${gradedTotal} 题（正确率 ${acc}%）`;
+        summaryEl.classList.remove('hidden');
+      } else {
+        summaryEl.classList.add('hidden');
+      }
+    }
+
+    function clickSheetOption(qNum, letter) {
+      const isMulti = !!state.pdf.multiMode[qNum];
+      let cur = state.pdf.answers[qNum] || '';
+      if (isMulti) {
+        if (cur.includes(letter)) cur = cur.replace(letter, '');
+        else cur = (cur + letter).split('').sort().join('');
+      } else {
+        cur = (cur === letter) ? '' : letter;
+      }
+      if (cur) state.pdf.answers[qNum] = cur;
+      else delete state.pdf.answers[qNum];
+
+      saveSheetProgress();
+      renderSheetRows();
+    }
+
+    function toggleSheetMulti(qNum) {
+      state.pdf.multiMode[qNum] = !state.pdf.multiMode[qNum];
+      saveSheetProgress();
+      renderSheetRows();
+    }
+
+    function toggleSheetFlag(qNum) {
+      state.pdf.flags[qNum] = !state.pdf.flags[qNum];
+      saveSheetProgress();
+      renderSheetRows();
+    }
+
+    function clearSheetGrading() {
+      state.pdf.gradeKey = null;
+      saveSheetProgress();
+      renderSheetRows();
+    }
+
+    function confirmClearSheet() {
+      openModal(
+        '确认清空答题卡？',
+        '<p class="text-slate-600">此操作将清空当前试卷电子答题卡中的所有选项与批改记录，且无法恢复。</p>',
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-medium">取消</button>
+          <button onclick="executeClearSheet()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">确认清空</button>
+        `
+      );
+    }
+
+    function executeClearSheet() {
+      state.pdf.answers = {};
+      state.pdf.flags = {};
+      state.pdf.gradeKey = null;
+      saveSheetProgress();
+      renderSheetRows();
+      closeModal();
+      showToast('已清空当前答题卡', 'info');
+    }
+
+    function exportSheetAnswers() {
+      const lines = [`=== ${state.year}年 ${getSubjectLabel(state.subject)} 电子答题卡记录 ===`];
+      for (let i = 1; i <= state.pdf.total; i++) {
+        const ans = state.pdf.answers[i] || '未答';
+        const flag = state.pdf.flags[i] ? ' [标记]' : '';
+        lines.push(`${i}. ${ans}${flag}`);
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.year}_${getSubjectLabel(state.subject)}_答题记录.txt`;
+      a.click();
+      showToast('已导出作答记录 TXT 文件', 'success');
+    }
+
+    // 批量核对答案弹窗
+    function openBatchGradeModal() {
+      openModal(
+        '一键核对答案并批改',
+        `
+          <p class="text-xs text-slate-500 mb-3">
+            请粘贴标准答案字符串。支持连续字母（如 <code class="bg-slate-100 px-1 rounded">ABCDABCD</code>）或带题号格式（如 <code class="bg-slate-100 px-1 rounded">1.A 2.B 3.CD</code>）。
+          </p>
+          <textarea id="batchAnswerInput" rows="5" placeholder="例如：ABCDABCD..."
+            class="w-full p-3 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-emerald-500"></textarea>
+        `,
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-medium">取消</button>
+          <button onclick="runBatchGrade()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">开始批改</button>
+        `
+      );
+    }
+
+    function runBatchGrade() {
+      const raw = (document.getElementById('batchAnswerInput').value || '').toUpperCase().trim();
+      if (!raw) {
+        showToast('请输入标准答案', 'error');
+        return;
+      }
+
+      const keyMap = {};
+      // 优先尝试匹配带题号格式：1.A / 1、BC / 1:D
+      const numberedMatches = [...raw.matchAll(/(\d+)\s*[.、:：\s]\s*([A-EFT]+)/g)];
+      if (numberedMatches.length > 0) {
+        numberedMatches.forEach(m => {
+          keyMap[parseInt(m[1], 10)] = m[2].split('').sort().join('');
+        });
+      } else {
+        // 否则按连续 A-D 字母依次匹配第 1, 2, 3... 题
+        const letters = raw.replace(/[^A-EFT]/g, '');
+        for (let i = 0; i < letters.length; i++) {
+          keyMap[i + 1] = letters[i];
+        }
+      }
+
+      const count = Object.keys(keyMap).length;
+      if (count === 0) {
+        showToast('未能识别有效答案，请检查格式', 'error');
+        return;
+      }
+
+      state.pdf.gradeKey = keyMap;
+      saveSheetProgress();
+      renderSheetRows();
+      closeModal();
+      showToast(`已成功核对 ${count} 道题的标准答案！`, 'success');
+    }
+
+    // ==================== JSON 格式说明弹窗 ====================
+    function openJsonHelpModal() {
+      const sampleJson = JSON.stringify({
+        year: 2025,
+        subject: "pub",
+        questions: [
+          {
+            id: 1,
+            type: "single",
+            stem: "这里是题干内容...",
+            options: { A: "选项A", B: "选项B", C: "选项C", D: "选项D" },
+            answer: "A",
+            analysis: "这里是答案解析..."
+          }
+        ]
+      }, null, 2);
+
+      openModal(
+        'JSON 题库导入格式说明',
+        `
+          <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+            如果你用 Python 脚本将真题 PDF 解析为了结构化数据，保存为如下 JSON 格式后，点击顶部「导入JSON题库」即可合并到对应年份和科目的逐题刷题模式中（<code class="bg-slate-100 px-1 rounded">subject</code> 可填 <code class="bg-slate-100 px-1 rounded">"pub"</code> 公共科目 或 <code class="bg-slate-100 px-1 rounded">"math"</code> 数学一）：
+          </p>
+          <pre class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-xs overflow-x-auto font-mono leading-relaxed">${sampleJson}</pre>
+        `,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-mil-900 text-white text-xs font-semibold">我知道了</button>`
+      );
+    }
+
+    // ==================== 通用 UI 工具：Modal & Toast ====================
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFooter').innerHTML = footerHtml || '';
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-mil-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
